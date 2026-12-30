@@ -1,0 +1,182 @@
+---
+---
+<section id="docs" class="py-12 relative">
+  <div class="container mx-auto px-6 relative z-10">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between mb-12">
+      <div>
+        <p class="text-emerald-400 font-mono text-sm mb-2">// recursos y archivos</p>
+        <h2 class="text-4xl md:text-5xl font-black text-slate-800 dark:text-white">Docs</h2>
+        <div class="mt-3 w-16 h-1 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full"></div>
+      </div>
+      <button
+        id="btn-add-section"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-semibold text-sm active:scale-95 transition-all duration-200 mt-2 group"
+      >
+        <svg class="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Add section
+      </button>
+    </div>
+
+    <!-- Skeleton -->
+    <div id="docs-skeleton" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      {Array.from({length: 5}).map(() => (
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white/60 dark:bg-slate-800/60 p-5 animate-pulse flex flex-col gap-3">
+          <div class="h-1 w-full rounded-full bg-slate-200 dark:bg-slate-700"></div>
+          <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700"></div>
+          <div class="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="h-3 w-full rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="h-3 w-4/5 rounded bg-slate-200 dark:bg-slate-700"></div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Grid -->
+    <div id="docs-grid" class="hidden grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"></div>
+
+  </div>
+
+  <!-- Modal add section of docs -->
+  <div id="modal-section" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="section-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 z-10">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-bold text-slate-800 dark:text-white">Nueva sección</h3>
+        <button id="section-close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">Icono (emoji)</label>
+          <input id="sec-icono" type="text" maxlength="2" placeholder="📁" class="w-20 text-center text-2xl rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 px-3 py-2 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30 transition-all" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">Nombre</label>
+          <input id="sec-nombre" type="text" placeholder="Ej: DevOps, IA, Diseño..." class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 placeholder-slate-400 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30 transition-all" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">Descripción</label>
+          <input id="sec-desc" type="text" placeholder="Breve descripción..." class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 placeholder-slate-400 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30 transition-all" />
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button id="section-cancel" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancelar</button>
+        <button id="section-confirm" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-white font-semibold text-sm active:scale-95 transition-all">Crear sección</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #docs-grid.grid { display: grid; }
+</style>
+
+<script>
+  import { getDocCategories, createDocCategory } from '../services/docs.js';
+
+  const skeleton  = document.getElementById('docs-skeleton') as HTMLDivElement;
+  const grid      = document.getElementById('docs-grid')     as HTMLDivElement;
+  const modal     = document.getElementById('modal-section') as HTMLDivElement;
+  const backdrop  = document.getElementById('section-backdrop');
+  const btnAdd    = document.getElementById('btn-add-section');
+  const btnClose  = document.getElementById('section-close');
+  const btnCancel = document.getElementById('section-cancel');
+  const btnConfirm= document.getElementById('section-confirm') as HTMLButtonElement;
+  const secIcono  = document.getElementById('sec-icono')  as HTMLInputElement;
+  const secNombre = document.getElementById('sec-nombre') as HTMLInputElement;
+  const secDesc   = document.getElementById('sec-desc')   as HTMLInputElement;
+
+  const colors = [
+    'from-blue-400 to-indigo-500',
+    'from-emerald-400 to-teal-500',
+    'from-violet-400 to-purple-500',
+    'from-amber-400 to-orange-500',
+    'from-rose-400 to-pink-500',
+    'from-cyan-400 to-sky-500',
+    'from-fuchsia-400 to-pink-500',
+  ];
+  let colorIdx = 0;
+
+  function openModal()  { modal.classList.remove('hidden'); modal.classList.add('flex'); setTimeout(() => secNombre.focus(), 50); }
+  function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); secNombre.value = ''; secIcono.value = ''; secDesc.value = ''; }
+
+  btnAdd?.addEventListener('click', openModal);
+  btnClose?.addEventListener('click', closeModal);
+  btnCancel?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  function buildCard(cat: { id: number; name: string; icono: string; descripcion?: string }, color: string): HTMLElement {
+    const a = document.createElement('a');
+    a.href = `/coppertools/docs?id=${cat.id}`;
+    a.className = `group relative rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm p-5 hover:border-emerald-400/50 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex flex-col gap-3`;
+    a.innerHTML = `
+      <div class="h-1 w-full rounded-full bg-gradient-to-r ${color} opacity-70 group-hover:opacity-100 transition-opacity"></div>
+      <span class="text-3xl">${cat.icono}</span>
+      <div class="flex-1">
+        <h3 class="font-bold text-slate-800 dark:text-white group-hover:text-emerald-400 transition-colors mb-1">${cat.name}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">${cat.descripcion || ''}</p>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono text-slate-400 dark:text-slate-500 doc-count">0 docs</span>
+        <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </div>
+    `;
+    return a;
+  }
+
+  async function loadCategories() {
+    try {
+      const cats = await getDocCategories();
+      skeleton.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = '';
+      cats.forEach((cat: any) => {
+        const color = colors[colorIdx % colors.length];
+        colorIdx++;
+        grid.appendChild(buildCard(cat, color));
+      });
+    } catch (e) {
+      console.error(e);
+      skeleton.classList.add('hidden');
+    }
+  }
+
+  btnConfirm?.addEventListener('click', async () => {
+    const nombre = secNombre.value.trim();
+    const icono  = secIcono.value.trim()  || '📁';
+    const desc   = secDesc.value.trim();
+    if (!nombre) { secNombre.classList.add('border-red-400'); setTimeout(() => secNombre.classList.remove('border-red-400'), 1200); return; }
+
+    btnConfirm.disabled = true;
+    btnConfirm.textContent = 'Guardando...';
+    try {
+      const cat = await createDocCategory({ name: nombre, icono, descripcion: desc });
+      const color = colors[colorIdx % colors.length];
+      colorIdx++;
+      const card = buildCard(cat, color);
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      grid.appendChild(card);
+      requestAnimationFrame(() => {
+        card.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'scale(1)';
+      });
+      closeModal();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      btnConfirm.disabled = false;
+      btnConfirm.textContent = 'Crear sección';
+    }
+  });
+
+  loadCategories();
+</script>

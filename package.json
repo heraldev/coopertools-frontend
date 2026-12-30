@@ -1,5 +1,5 @@
 {
-  "name": "coppernotesf",
+  "name": "coppertoolsf",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,6 +12,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^6.3.3"
+    "@astrojs/node": "^10.1.1",
+    "@tailwindcss/vite": "^4.2.4",
+    "astro": "^6.1.10",
+    "tailwindcss": "^4.2.4"
   }
 }
